@@ -486,19 +486,11 @@ BEGIN
 		-- 2. Original Product Price
 		sb.product_price,
 
-		-- 3. Distributed Freight (splitting the order-level freight)
-		CASE 
-        WHEN sb.total_order_price = 0 THEN 0 
-        ELSE (sb.product_price / sb.total_order_price) * sb.freight_value
-    END AS allocated_freight,
+		-- 3. original freight_value
+		sb.freight_value AS freight_value,
 
-		-- 4. Total Product Value (Price + Allocated Freight)
-		sb.product_price + (
-        CASE 
-            WHEN sb.total_order_price = 0 THEN 0 
-            ELSE (sb.product_price / sb.total_order_price) * sb.freight_value
-        END
-    ) AS total_product_value,
+		-- 4. Total Product Value (Price + Freight)
+		sb.product_price + sb.freight_value AS total_product_value,
 
 		-- 5. order_status
 		sb.order_status,
@@ -594,11 +586,19 @@ BEGIN
 		(
 			SELECT
 				order_id,
-				AVG(CAST(review_score AS DECIMAL(3,2))) AS avg_review_score, -- Average if they left multiple
-				MAX(review_creation_date) AS latest_review_date,
-				MAX(review_answer_timestamp) AS latest_answer_timestamp
+				AVG(CAST(review_score AS DECIMAL(3,2))) AS avg_review_score -- Average if they left multiple
 			FROM silver.order_reviews
 			GROUP BY order_id
+		),
+
+		LatestReviews AS
+		(
+			SELECT
+				order_id,
+				review_creation_date AS latest_review_date,
+				review_answer_timestamp AS latest_answer_timestamp,
+				ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY review_creation_date DESC, review_id DESC) AS rn
+				FROM silver.order_reviews
 		)
 
 	INSERT INTO gold.fact_reviews
@@ -614,12 +614,13 @@ BEGIN
 	SELECT
 		CAST(ISNULL(do.order_key, -1) AS INT) AS order_key,
 		CAST(ISNULL(dc.customer_key, -1) AS INT) AS customer_key,
-		CAST(ar.latest_review_date AS DATE) AS review_date,
+		CAST(lr.latest_review_date AS DATE) AS review_date,
 		ar.avg_review_score,
-		ar.latest_review_date,
-		ar.latest_answer_timestamp,
-		DATEDIFF(DAY, ar.latest_review_date, ar.latest_answer_timestamp) AS review_response_lag_days
+		lr.latest_review_date,
+		lr.latest_answer_timestamp,
+		DATEDIFF(DAY, lr.latest_review_date, lr.latest_answer_timestamp) AS review_response_lag_days
 	FROM AggregatedReviews ar
+		INNER JOIN LatestReviews lr ON ar.order_id = lr.order_id AND lr.rn = 1
 		LEFT JOIN silver.orders_info o ON ar.order_id = o.order_id
 		LEFT JOIN gold.dim_orders do ON ar.order_id = do.order_id
 		LEFT JOIN gold.dim_customers dc ON o.customer_id = dc.customer_id;
@@ -643,5 +644,12 @@ BEGIN CATCH
 	PRINT 'Error Occurred During Gold Layer Loading';
 	PRINT 'Error Info; ' + ERROR_MESSAGE();
 	PRINT '============================================================';
+
+	IF XACT_STATE() <> 0
+	BEGIN
+		ROLLBACK TRANSACTION;
+	END;
+
+	THROW;
 END CATCH
 END;

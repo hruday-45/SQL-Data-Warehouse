@@ -431,5 +431,12 @@ BEGIN
 	    PRINT 'Error Occurred During Silver Layer Loading';
 	    PRINT 'Error Info; ' + ERROR_MESSAGE();
         PRINT '==================================================================';
+
+		IF XACT_STATE() <> 0
+		BEGIN
+			ROLLBACK TRANSACTION;
+		END;
+
+		THROW;
     END CATCH
 END;

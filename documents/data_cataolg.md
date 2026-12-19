@@ -25,7 +25,7 @@ The **Gold Layer** is the business-level data representation, structured to supp
 
 ### 👥 `gold.dim_customers`
 
-**Description:** This dimension table provides a single source of truth for customer attributes. It consolidates demographic data with calculated loyalty metrics to support RFM segmentation and geographic analysis.
+**Description:** This dimension table provides customer attributes and calculated loyalty metrics. It consolidates customer-record information with order-history metrics to support customer analysis, RFM segmentation, and geographic analysis..
 
 | Column Name | Data Type | Description | Examples |
 | :--- | :--- | :--- | :--- |
@@ -45,7 +45,7 @@ The **Gold Layer** is the business-level data representation, structured to supp
 | **dwh_create_date** | `datetime2(0)` | The exact timestamp when the table is created or altered. | `2017-10-02 10:56:33` |
 
 #### 💡 Implementation Notes
-- **Granularity:** One row per `customer_unique_id`.
+- **Granularity:** One row per `customer_id`.
 - **Joins:** Connects to `gold.fact_sales` via the `customer_key`.
 - **Logic:** `is_repeat_customer` is calculated during the ETL process based on the `total_orders` count to simplify filtering in Tableau.
 

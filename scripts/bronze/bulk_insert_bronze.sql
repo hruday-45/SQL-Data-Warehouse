@@ -34,13 +34,13 @@ BEGIN
 
 		PRINT '---> Inserting Data Info: bronze.olist_customers_dataset';
 		BULK INSERT bronze.olist_customers_dataset
-		FROM 'C:\SQL project\Client Data Sheet\olist_customers_dataset.csv'
+		FROM '[file_path]\olist_customers_dataset.csv'
 		WITH(
 			FORMAT			= 'CSV',
 			FIRSTROW		= 2,
 			FIELDTERMINATOR = ',',
 			FIELDQUOTE		= '"',
-			ROWTERMINATOR	= '0x0a',
+			ROWTERMINATOR	= '0x0d0a',
 			CODEPAGE		= '65001',
 			TABLOCK
 		);
@@ -59,13 +59,13 @@ BEGIN
 
 		PRINT '---> Inserting Data Info: bronze.olist_geolocation_dataset';
 		BULK INSERT bronze.olist_geolocation_dataset
-		FROM 'C:\SQL project\Client Data Sheet\olist_geolocation_dataset.csv'
+		FROM '[file_path]\olist_geolocation_dataset.csv'
 		WITH(
 			FORMAT			= 'CSV',
 			FIRSTROW		= 2,
 			FIELDTERMINATOR = ',',
 			FIELDQUOTE		= '"',
-			ROWTERMINATOR	= '0x0a',
+			ROWTERMINATOR	= '0x0d0a',
 			CODEPAGE		= '65001',
 			TABLOCK
 		);
@@ -84,13 +84,13 @@ BEGIN
 
 		PRINT '---> Inserting Data Info: bronze.olist_order_items_dataset';
 		BULK INSERT bronze.olist_order_items_dataset
-		FROM 'C:\SQL project\Client Data Sheet\olist_order_items_dataset.csv'
+		FROM '[file_path]\olist_order_items_dataset.csv'
 		WITH(
 			FORMAT			= 'CSV',
 			FIRSTROW		= 2,
 			FIELDTERMINATOR = ',',
 			FIELDQUOTE		= '"',
-			ROWTERMINATOR	= '0x0a',
+			ROWTERMINATOR	= '0x0d0a',
 			CODEPAGE		= '65001',
 			TABLOCK
 		);
@@ -109,13 +109,13 @@ BEGIN
 
 		PRINT '---> Inserting Data Info: bronze.olist_order_payments_dataset';
 		BULK INSERT bronze.olist_order_payments_dataset
-		FROM 'C:\SQL project\Client Data Sheet\olist_order_payments_dataset.csv'
+		FROM '[file_path]\olist_order_payments_dataset.csv'
 		WITH(
 			FORMAT			= 'CSV',
 			FIRSTROW		= 2,
 			FIELDTERMINATOR = ',',
 			FIELDQUOTE		= '"',
-			ROWTERMINATOR	= '0x0a',
+			ROWTERMINATOR	= '0x0d0a',
 			CODEPAGE		= '65001',
 			TABLOCK
 		);
@@ -134,7 +134,7 @@ BEGIN
 
 		PRINT '---> Inserting Data Info: bronze.olist_order_reviews_dataset';
 		BULK INSERT bronze.olist_order_reviews_dataset
-		FROM 'C:\SQL project\Client Data Sheet\olist_order_reviews_dataset.csv'
+		FROM '[file_path]\olist_order_reviews_dataset.csv'
 		WITH(
 		    FORMAT			= 'CSV',
 			FIRSTROW		= 2,
@@ -159,13 +159,13 @@ BEGIN
 
 		PRINT '---> Inserting Data Info: bronze.olist_orders_dataset';
 		BULK INSERT bronze.olist_orders_dataset
-		FROM 'C:\SQL project\Client Data Sheet\olist_orders_dataset.csv'
+		FROM '[file_path]\olist_orders_dataset.csv'
 		WITH(
 			FORMAT			= 'CSV',
 			FIRSTROW		= 2,
 			FIELDTERMINATOR = ',',
 			FIELDQUOTE		= '"',
-			ROWTERMINATOR	= '0x0a',
+			ROWTERMINATOR	= '0x0d0a',
 			CODEPAGE		= '65001',
 			TABLOCK
 		);
@@ -184,13 +184,13 @@ BEGIN
 
 		PRINT '---> Inserting Data Info: bronze.olist_products_dataset';
 		BULK INSERT bronze.olist_products_dataset
-		FROM 'C:\SQL project\Client Data Sheet\olist_products_dataset.csv'
+		FROM '[file_path]\olist_products_dataset.csv'
 		WITH(
 			FORMAT			= 'CSV',
 			FIRSTROW		= 2,
 			FIELDTERMINATOR = ',',
 			FIELDQUOTE		= '"',
-			ROWTERMINATOR	= '0x0a',
+			ROWTERMINATOR	= '0x0d0a',
 			CODEPAGE		= '65001',
 			TABLOCK
 		);
@@ -209,13 +209,13 @@ BEGIN
 
 		PRINT '---> Inserting Data Info:bronze.olist_sellers_dataset';
 		BULK INSERT bronze.olist_sellers_dataset
-		FROM 'C:\SQL project\Client Data Sheet\olist_sellers_dataset.csv'
+		FROM '[file_path]\olist_sellers_dataset.csv'
 		WITH(
 			FORMAT			= 'CSV',
 			FIRSTROW		= 2,
 			FIELDTERMINATOR = ',',
 			FIELDQUOTE		= '"',
-			ROWTERMINATOR	= '0x0a',
+			ROWTERMINATOR	= '0x0d0a',
 			CODEPAGE		= '65001',
 			TABLOCK
 		);
@@ -234,13 +234,13 @@ BEGIN
 
 		PRINT '---> Inserting Data Info: bronze.product_category_name_translation';
 		BULK INSERT bronze.product_category_name_translation
-		FROM 'C:\SQL project\Client Data Sheet\product_category_name_translation.csv'
+		FROM '[file_path]\product_category_name_translation.csv'
 		WITH (
 			FORMAT			= 'CSV',
 			FIRSTROW		= 2,
 			FIELDTERMINATOR = ',',
 			FIELDQUOTE		= '"',
-			ROWTERMINATOR	= '0x0a',
+			ROWTERMINATOR	= '0x0d0a',
 			CODEPAGE		= '65001',
 			TABLOCK
 		);
@@ -263,5 +263,12 @@ BEGIN
 		PRINT 'Error Occured During The Loading Of Bronze Layer';
 		PRINT 'Error Info: ' + ERROR_MESSAGE();
 		PRINT '=========================================================================';
+
+		IF XACT_STATE() <> 0
+		BEGIN
+			ROLLBACK TRANSACTION;
+		END;
+
+		THROW;
 	END CATCH
 END;

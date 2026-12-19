@@ -1,7 +1,7 @@
 # 🏛️ SQL Data Warehouse: End-to-End E-Commerce Project
 
 Welcome to the **Data Warehouse and Analytics Project** repository.
-This project demonstrates a production-style SQL Data Warehouse built using SQL Server and the Medallion Architecture (Bronze → Silver → Gold).
+This project demonstrates an end-to-end, production-oriented SQL Data Warehouse built using SQL Server and the Medallion Architecture (Bronze → Silver → Gold).
 
 The system ingests raw transactional data, applies structured data cleansing and validation logic, and models the data into a dimensional Star Schema optimized for analytical workloads.
 The resulting warehouse provides a trusted analytical foundation that can power downstream BI tools such as Tableau.
@@ -11,14 +11,14 @@ The resulting warehouse provides a trusted analytical foundation that can power 
 ## 🎯 Project Overview
 
 ### 🛠️ Building the Data Warehouse (Data Engineering)
-**Objective:** Develop a modern data warehouse using **SQL Server** to consolidate sales data, enabling analytical reporting and informed decision-making.
+**Objective:** Develop a modern data warehouse using **SQL Server** to consolidate e-commerce transactional data, enabling analytical reporting and informed decision-making.
 
 * **Data Sources:** CSV flat files
 * **Data Quality:** Systematic cleansing, validation, and anomaly handling
-* **Modeling:** Star Schema optimized for analytical workloads
+* **Modeling:**  Dimensional modeling using a Star Schema
 * **Architecture:** Medallion (Bronze → Silver → Gold)
 * **Governance:** Clear separation between raw, refined, and business-ready data
-* **Outcome:** A single, trusted source of truth for analytics and dashboards
+* **Outcome:** A centralized analytical foundation for reporting and business intelligence
 
 ### 📊 Analytical Use Cases Enabled by the Warehouse
 This project answers critical business questions such as:
@@ -29,7 +29,7 @@ This project answers critical business questions such as:
 - Product category performance and seasonality
 - Customer lifetime value (LTV) and retention analysis
 
-👉 All metrics are derived from Gold-layer SQL tables and validated through Tableau dashboards, which serve as the single source of truth.
+👉 All analytical metrics are derived from Gold-layer SQL tables and visualized through Tableau dashboards.
 
 ----
 
@@ -44,13 +44,14 @@ The data warehouse is populated through a structured SQL-based ETL pipeline that
    - The datasets contain transactional data such as orders, customers, products, sellers, and reviews.
 
 2. **Raw Data Ingestion**
-   - Data is loaded into the Bronze layer using `BULK INSERT`.
-   - Each table mirrors the source schema and acts as the immutable ingestion layer.
+   - Data is loaded into the Bronze layer using BULK INSERT.
+   - Bronze tables retain source-level data using SQL Server table definitions.
+   - The Bronze layer follows a full-refresh loading approach, truncating and reloading data during execution.
 
 3. **Data Transformation & Validation**
    - Silver layer transformations perform data cleansing and standardization.
    - Business logic is applied to validate timestamps, normalize categorical values, and correct inconsistencies.
-   - Data quality checks ensure referential consistency before promoting records.
+   - Data quality checks assess data consistency and integrity before analytical modeling.
 
 4. **Dimensional Modeling**
    - Cleaned data is modeled into a Star Schema in the Gold layer.
@@ -59,8 +60,7 @@ The data warehouse is populated through a structured SQL-based ETL pipeline that
 
 5. **Analytics Consumption**
    - Gold-layer tables serve as the trusted source for analytical queries and BI tools.
-   - Tableau dashboards validate business metrics and demonstrate analytical use cases.
-
+   - Tableau dashboards demonstrate how the warehouse supports business reporting and analysis.
 ----
 
 ## 🏗️ Data Architecture
@@ -69,32 +69,45 @@ This project implements the **Medallion Architecture**, progressing through Bron
 ![Medallion Architecture](./assets/data_flow.png)
 
 **🥉 Bronze Layer – Raw Ingestion**
-* CSV source data loaded using BULK INSERT
-* Tables mirror the raw source schema
-* Designed as immutable ingestion layer
-* Batch load with transaction control and validation checks
+ * CSV source data loaded using BULK INSERT
+ * Tables retain source-level data before downstream transformations
+ * Full-refresh batch ingestion approach
+ * Transaction control and error handling
+ * Initial data loading and validation checks
 
 **🥈 Silver Layer – Data Standardization & Quality**
-* Data cleansing and encoding normalization
-* NULL handling and anomaly correction
-* Temporal validation of order and delivery timestamps
-* Business rule enforcement and derived attribute creation
+ * Data cleansing and encoding normalization
+ * NULL handling and anomaly correction
+ * Temporal validation of order and delivery timestamps
+ * Standardization of categorical values
+ * Business rule enforcement and derived attribute creation
+ * Data quality checks for consistency and integrity
 
 **🥇 Gold Layer – Dimensional Modeling**
-* Star Schema designed for analytical workloads
-* Surrogate key generation for all dimensions and facts
-* Fact tables built at order-item grain
-* Referential integrity enforced across dimensions
+ * Star Schema designed for analytical workloads
+ * Surrogate key generation for primary dimensional entitie
+ * Natural identifiers used for selected reference dimensions
+ * Fact tables modeled at their respective business grains
+ * Referential integrity enforced through dimensional relationships
+ * Analytics-ready tables optimized for BI consumption
 
 ----
 
 ## 📐 Data Warehouse Schema
 
-The Gold layer is modeled using a Star Schema optimized for analytical workloads.
+The Gold layer uses dimensional modeling to organize transactional measures and descriptive attributes for analytical workloads.
 
 ![Star Schema](./assets/star_schema.png)
 
 ----
+
+## Fact Table Granularity
+
+The Gold layer contains fact tables with different levels of granualarity:
+ * **fact_sales:** One row per order item, capturing product price, freight value, delivery metrics, and order-related attributes.
+ * **fact_reviews:** One row per order, with review scores aggregated at the order level and the latest review timestamps retained together.
+
+ ----
 
 # 🛒 Olist E-Commerce Analytics Hub
 
@@ -105,15 +118,15 @@ The Gold layer is modeled using a Star Schema optimized for analytical workloads
 
 ## 🌎 Business Context
 
-Olist is a leading Brazilian e-commerce platform that enables small and medium-sized sellers to reach millions of customers across Brazil. Founded in 2015, Olist acts as a bridge between sellers and major marketplaces, helping them manage sales, logistics, and customer experience.
+Olist is a Brazilian e-commerce platform that enables small and medium-sized sellers to reach customers across Brazil. Olist acts as an intermediary between sellers and marketplaces, helping them manage sales, logistics, and customer experience.
 
 ---
 
 ## 📊 Analytics Consumption Layer (Tableau)
 
-The Gold-layer Star Schema is consumed by a suite of interactive Tableau dashboards, offering a 360° view of business performance — from executive KPIs to operational and retention risks.
+The Gold-layer dimensional model is consumed by a suite of interactive Tableau dashboards, offering a broad view of business performance — from executive KPIs to operational and customer-retention analysis.
 
-A Tableau dashboard is used to validate the correctness of business metrics and demonstrate how the warehouse supports downstream BI tools.
+Tableau is used to visualize the warehouse data, explore business trends, and demonstrate how the SQL Data Warehouse supports downstream BI applications.
 
 🔗 **Tableau Public:** [View Dashboard](https://public.tableau.com/app/profile/hruday.madanu/viz/Olist_Brazil_Dashboard/Olist-BusinessOverviewDashboard)
 
@@ -123,21 +136,23 @@ A Tableau dashboard is used to validate the correctness of business metrics and 
 
 ## 💡 Example Business Insights Enabled by the Warehouse
 
-**1. Retention Is the Core Business Risk**
-* 96.95% churn and ~1 order per customer indicates that every customer leaves after their first purchase.
-* Recommend category-specific loyalty programs for Health & Beauty and Bed Bath Table.
+**1. Customer Retention is a Key Business Challenge**
+ * Approximately 96.95% of customers have only one recorded order in the dataset.
+ * The average number of orders per customer is close to one, highlighting limited repeat-purchase activity during the observation period.
+ * Category-specific loyalty programs, particularly for Health & Beauty and Bed Bath Table, could be explored to encourage repeat purchases.
 
-**2. Delivery Delays Directly Destroy Reviews**
-* Review scores fall from 4.3 → ~1.6 as delays exceed 14 days.
-* Enforce stricter SLAs for high-risk sellers and categories.
+**2. Delivery Delays Are Associated with Lower Review Scores**
+ * Review scores decline from approximately 4.3 to 1.6 as delivery delays exceed 14 days.
+ * This relationship highlights the importance of delivery performance in customer satisfaction.
+ * Stricter delivery SLAs and monitoring of high-risk sellers and product categories could help improve customer experience.
 
-**3. Cross-Sell Can Increase AOV Without New Users**
-* Frequently bought-together patterns suggest strong bundle pricing opportunities.
-* Especially effective in home and lifestyle categories.
+**3. Cross-Selling Opportunities Can Increase Average Order Value**
+ * Frequently purchased-together product patterns indicate potential bundling opportunities.
+ * Product combinations in home and lifestyle categories could be explored for cross-selling and bundle pricing strategies.
 
 **4. Geography-Driven Operations Strategy**
-* São Paulo, Rio, and Minas Gerais should receive priority logistics investment.
-* High-delay regions need localized fulfillment solutions.
+ * São Paulo, Rio de Janeiro, and Minas Gerais represent important regions for operational analysis.
+ * Regional delivery delays can help identify areas requiring improved logistics planning and localized fulfillment strategies.
 
 ---
 
@@ -163,14 +178,91 @@ The following tools were leveraged to build this end-to-end analytical solution:
 ---
 
 ## 📂 Repository Structure
-* `📁 assets`: Screenshots of charts and dashboards used in this project.
-* `📁 datasets`: Placeholder for raw CSV data.
-* `📁 documents`: Project documentation such as **Data Catalog**.
-* `📁 scripts`:
-    * `📁 bronze`: DDLs and Bulk Load scripts for raw ingestion.
-    * `📁 silver`: DDLs and stored procedures for data refinement.
-    * `📁 gold`: DDLs for business-ready Star Schema tables with indexing.
-* `📁 tests`: Dedicated SQL scripts for **Quality Checks** on the Silver and Gold layers.
+```text
+SQL-Data-Warehouse/
+│
+├── assets/
+│   ├── data_flow.png
+│   ├── star_schema.png
+│   └── Olist-Business_Overview_Dashboard.png
+│
+├── datasets/
+│   └── Raw CSV datasets
+│
+├── documents/
+│   └── Data Catalog and project documentation
+│
+├── scripts/
+│   ├── bronze/
+│   │   └── DDL and Bulk Load scripts
+│   │
+│   ├── silver/
+│   │   └── DDL and transformation procedures
+│   │
+│   └── gold/
+│       └── DDL, loading procedures, and indexing scripts
+│
+└── tests/
+    └── Silver and Gold quality-check scripts
+
+```
+---
+
+## 🚀 Project Setup and Execution
+
+### Prerequisites
+
+- Microsoft SQL Server 2022
+- SQL Server Management Studio (SSMS)
+- Access to the Olist E-Commerce Public Dataset
+
+### 1. Download the Dataset
+
+- Download the [Olist E-Commerce Public Dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) from Kaggle.
+- Extract the CSV files.
+- Place the nine CSV files inside the repository's `datasets` directory.
+
+### 2. Configure CSV File Paths
+
+Before running the Bronze ingestion script:
+
+1. Open `scripts/bronze/bulk_insert_bronze.sql`.
+2. Update the CSV file paths in the `BULK INSERT` statements to match your local `datasets` directory.
+3. Ensure that the SQL Server service account has permission to read the CSV files.
+
+> **Note:** The Bronze ingestion script currently uses explicitly configured local file paths. These paths must be updated when running the project on another machine.
+
+### 3. Execute the ETL Pipeline
+
+Run the SQL scripts in the following order:
+
+1. **Database Initialization**
+   - Create and initialize the Data Warehouse database.
+
+2. **Bronze Layer**
+   - Create Bronze tables.
+   - Execute the Bulk Load script to ingest the CSV datasets.
+
+3. **Silver Layer**
+   - Create Silver tables.
+   - Execute the Silver transformation stored procedure.
+
+4. **Gold Layer**
+   - Create Gold dimensions and fact tables.
+   - Execute the Gold loading procedure to populate the analytical model.
+   - Create the required indexes.
+
+5. **Data Quality Validation**
+   - Execute the Silver quality-check scripts.
+   - Execute the Gold quality-check scripts.
+   - Review the results to verify data consistency and integrity.
+
+### ⚠️ Important Execution Notes
+
+- The database initialization script drops and recreates the database. Executing it will permanently remove existing data in that database.
+- The Bronze ingestion process uses a full-refresh approach. Re-executing the loading process replaces the existing Bronze data rather than maintaining historical ingestion snapshots.
+- Update the local CSV paths before running the ingestion process on a different machine.
+- Execute the pipeline in the specified order to maintain the required dependencies between layers.
 
 ---
 
